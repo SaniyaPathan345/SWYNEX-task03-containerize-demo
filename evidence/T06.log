@@ -1,0 +1,22 @@
+$ python -m pytest -c /dev/null <temp>/test_broken.py -p no:cacheprovider
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+rootdir: /dev
+configfile: null
+plugins: platformdirs-4.13.5, anyio-4.15.1
+collected 1 item
+
+../../../dev F                                                           [100%]
+
+=================================== FAILURES ===================================
+_________________________________ test_broken __________________________________
+
+    def test_broken():
+>       assert 1 == 2
+E       assert 1 == 2
+
+<temp>/test_broken.py:2: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../dev::test_broken - assert 1 == 2
+============================== 1 failed in 0.02s ===============================
+exit code: 1

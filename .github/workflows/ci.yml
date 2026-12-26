@@ -1,0 +1,66 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: ruff check .
+
+  test:
+    name: Test gate
+    needs: lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -v
+
+  data-gate:
+    name: Data gate
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: >-
+          python src/validate.py data/original/practice-data.csv
+          --report output/summary.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: data-summary
+          path: output/summary.json
+
+  docker-gate:
+    name: Docker gate
+    needs: data-gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t pipeline-demo .
+      - name: Run container
+        run: docker run -d --name demo -p 8000:8000 pipeline-demo
+      - name: Check health
+        run: curl --fail --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8000/health
+      - name: Show logs
+        if: always()
+        run: docker logs demo

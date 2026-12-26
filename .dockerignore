@@ -1,0 +1,4 @@
+**
+!src/**
+!data/original/practice-data.csv
+**/__pycache__
