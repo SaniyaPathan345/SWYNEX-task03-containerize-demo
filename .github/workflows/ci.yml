@@ -61,6 +61,14 @@ jobs:
         run: docker run -d --name demo -p 8000:8000 pipeline-demo
       - name: Check health
         run: curl --fail --retry 10 --retry-delay 2 --retry-all-errors http://localhost:8000/health
+      - name: Check non-root user
+        run: |
+          docker exec demo id
+          test "$(docker exec demo id -u)" != "0"
+      - name: Check environment configuration
+        run: |
+          docker run -d --name demo-env -e PORT=9000 -p 9000:9000 pipeline-demo
+          curl --fail --retry 10 --retry-delay 2 --retry-all-errors http://localhost:9000/health
       - name: Show logs
         if: always()
         run: docker logs demo

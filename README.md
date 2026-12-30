@@ -36,6 +36,38 @@ docker run --rm -p 8000:8000 pipeline-demo
 
 Dashboard: http://localhost:8000 · Health: http://localhost:8000/health
 
+## ⚙️ Environment configuration
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `PORT` | `8000` | Port the app listens on inside the container |
+| `DATA_FILE` | `data/original/practice-data.csv` | CSV checked and shown at startup |
+
+```bash
+docker run --rm -e PORT=9000 -p 9000:9000 pipeline-demo
+```
+You can also copy `.env.example` to `.env` and use `--env-file .env`.
+
+## 🔄 Original to output workflow
+
+| Step | Input | Action | Output |
+|---|---|---|---|
+| 1 | `data/original/practice-data.csv` (supplied, synthetic) | Kept unchanged | 24 records, 5 fields |
+| 2 | Task 02 `validate.py` | Reused as startup check | Bad data is refused |
+| 3 | Code + data | `docker build` | `pipeline-demo` image |
+| 4 | Image | `docker run` | Dashboard and `/health` |
+
+## 🔒 Container checks
+
+| Case | Expected |
+|---|---|
+| User inside container | not root (uid other than 0) |
+| Start with `PORT=9000` | `/health` answers on port 9000 |
+| Normal start | 24 records loaded |
+
+Evidence: the logs of the Docker gate in the Actions tab.
+The Docker gate in GitHub Actions also checks the user and the port setting.
+
 ## 🧠 Decisions
 
 - `python:3.13-slim` keeps the image small
